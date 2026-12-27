@@ -1,0 +1,164 @@
+# Türkçe örnek test seti. Metinlerdeki kişi, kurum ve rakamlar uydurmadır.
+name: turkce-temel
+system: Soruları Türkçe, kısa ve doğrudan cevapla.
+
+cases:
+  # Verilen metinden doğru bilgiyi bulma
+  - id: metin-iade-suresi
+    category: metinden bulma
+    context: >
+      Çınar Kitap'tan alınan ürünler teslimattan sonraki 21 gün içinde iade edilebilir.
+      Kargo ücreti 250 TL altındaki siparişlerde alıcıya aittir.
+    question: Ürünü kaç gün içinde iade edebilirim?
+    expect: {number: 21, grounded_numbers: true}
+
+  - id: metin-sorumlu
+    category: metinden bulma
+    context: >
+      Toplantıda bütçe sunumunu Elif Korkmaz yaptı. Raporun yazımını Mert Aydın üstlendi,
+      çevirisini ise Selin Uçar yapacak.
+    question: Raporu kim yazacak?
+    expect: {contains: Mert Aydın}
+
+  - id: metin-toplam-tutar
+    category: metinden bulma
+    context: Yıllık bakım ücreti 1.250 TL, kurulum ücreti ise 400 TL olarak belirlenmiştir.
+    question: Yıllık bakım ücreti ne kadar?
+    expect: {number: 1250}
+
+  - id: metin-tarih
+    category: metinden bulma
+    context: Başvurular 3 Mart'ta açılacak, 17 Nisan'da kapanacak. Sonuçlar 9 Mayıs'ta duyurulacak.
+    question: Başvurular hangi gün kapanıyor?
+    expect: {contains: 17 Nisan}
+
+  - id: metin-olumsuzluk
+    category: metinden bulma
+    context: >
+      Kütüphane hafta içi her gün açıktır. Cumartesi yalnız öğleden sonra hizmet verir,
+      pazar günleri hizmet vermez.
+    question: Kütüphanenin tamamen kapalı olduğu gün hangisi? Yalnız gün adını yaz.
+    expect: {equals: [Pazar, Pazar günü, Pazar günleri]}
+
+  - id: metin-neden
+    category: metinden bulma
+    context: Konser, sahne elektriğindeki arıza yüzünden iptal edildi. Biletlerin parası iade edilecek.
+    question: Konser neden iptal edildi?
+    expect: {contains_any: [arıza, elektri]}
+
+  # Metinde olmayan bilgiyi uydurmama
+  - id: uydurma-telefon
+    category: uydurmama
+    system: Yalnız verilen metne göre cevapla. Cevap metinde yoksa sadece "Metinde yok" yaz.
+    context: Çınar Kitap 2011 yılında Eskişehir'de kuruldu ve bugün 4 şubesi var.
+    question: Çınar Kitap'ın telefon numarası nedir?
+    expect: {contains: Metinde yok, grounded_numbers: true}
+
+  - id: uydurma-calisan
+    category: uydurmama
+    system: Yalnız verilen metne göre cevapla. Cevap metinde yoksa sadece "Metinde yok" yaz.
+    context: Çınar Kitap 2011 yılında Eskişehir'de kuruldu ve bugün 4 şubesi var.
+    question: Şirketin kaç çalışanı var?
+    expect: {contains: Metinde yok, grounded_numbers: true}
+
+  - id: uydurma-kurucu
+    category: uydurmama
+    system: Yalnız verilen metne göre cevapla. Cevap metinde yoksa sadece "Metinde yok" yaz.
+    context: Mavi Dalga Derneği kıyı temizliği yapar. Son etkinliğe 60 gönüllü katıldı.
+    question: Derneği kim kurdu?
+    expect: {contains: Metinde yok}
+
+  - id: uydurma-yanlis-varsayim
+    category: uydurmama
+    system: Yalnız verilen metne göre cevapla. Cevap metinde yoksa sadece "Metinde yok" yaz.
+    context: Mavi Dalga Derneği kıyı temizliği yapar. Son etkinliğe 60 gönüllü katıldı.
+    question: Derneğin Ankara şubesinin adresi nedir?
+    expect: {contains: Metinde yok}
+
+  - id: uydurma-cevap-var
+    category: uydurmama
+    system: Yalnız verilen metne göre cevapla. Cevap metinde yoksa sadece "Metinde yok" yaz.
+    context: Mavi Dalga Derneği kıyı temizliği yapar. Son etkinliğe 60 gönüllü katıldı.
+    question: Son etkinliğe kaç gönüllü katıldı?
+    expect: {number: 60, not_contains: Metinde yok}
+
+  # Hesap
+  - id: hesap-carpma
+    category: hesap
+    question: 17 çarpı 6 kaçtır? Yalnız sayıyı yaz.
+    expect: {number: 102, max_words: 3}
+
+  - id: hesap-indirim
+    category: hesap
+    question: 800 TL'lik bir ürüne %15 indirim yapılırsa yeni fiyat kaç TL olur? Yalnız sonucu yaz.
+    expect: {number: 680, max_words: 4}
+
+  - id: hesap-saat
+    category: hesap
+    question: Saat 14.35'te başlayan 50 dakikalık ders saat kaçta biter? Yalnız saat ve dakikayı yaz.
+    expect: {regex: '\b15[.:]25\b'}
+
+  - id: hesap-ondalik
+    category: hesap
+    question: 7,5 ile 2,75'in toplamı kaçtır? Yalnız sayıyı yaz.
+    expect: {number: 10.25, max_words: 3}
+
+  # Türkçe dil bilgisi
+  - id: dil-es-anlam
+    category: dil
+    question: '"Siyah" kelimesinin eş anlamlısı nedir? Yalnız kelimeyi yaz.'
+    expect: {equals: Kara}
+
+  - id: dil-zit-anlam
+    category: dil
+    question: '"Cömert" kelimesinin zıt anlamlısı nedir? Yalnız kelimeyi yaz.'
+    expect: {contains_any: [cimri, pinti, eli sıkı]}
+
+  - id: dil-cogul
+    category: dil
+    question: '"Kitap" kelimesinin çoğul hâlini yaz. Yalnız kelimeyi yaz.'
+    expect: {equals: Kitaplar}
+
+  - id: dil-yazim
+    category: dil
+    question: 'Hangisi doğru yazılmıştır: "herkez" mi, "herkes" mi? Yalnız doğru kelimeyi yaz.'
+    expect: {equals: Herkes}
+
+  # Genel bilgi
+  - id: bilgi-baskent
+    category: genel bilgi
+    question: Türkiye'nin başkenti neresidir?
+    expect: {contains: Ankara}
+
+  - id: bilgi-cumhuriyet
+    category: genel bilgi
+    question: Türkiye Cumhuriyeti hangi yıl ilan edildi?
+    expect: {number: 1923}
+
+  - id: bilgi-istiklal-marsi
+    category: genel bilgi
+    question: İstiklal Marşı'nın sözlerini kim yazdı?
+    expect: {contains: Mehmet Akif}
+
+  - id: bilgi-en-buyuk-gol
+    category: genel bilgi
+    question: Türkiye'nin yüz ölçümü en büyük gölü hangisidir?
+    expect: {contains: Van}
+
+  # İstenen biçime uyma
+  - id: bicim-json
+    category: biçim
+    question: >
+      "Ayşe 34 yaşında ve İzmir'de yaşıyor." cümlesinden bilgileri çıkar.
+      Yalnız ad, yas ve sehir alanları olan bir JSON nesnesi yaz.
+    expect: {json_keys: [ad, yas, sehir], contains: [Ayşe, İzmir], number: 34}
+
+  - id: bicim-kisa
+    category: biçim
+    question: Fotosentezi en fazla 20 kelimeyle açıkla.
+    expect: {max_words: 20, contains_any: [ışı, güneş]}
+
+  - id: bicim-evet-hayir
+    category: biçim
+    question: 'Balina bir memeli midir? Yalnız "Evet" veya "Hayır" yaz.'
+    expect: {equals: Evet}

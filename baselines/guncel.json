@@ -1,0 +1,535 @@
+{
+  "schema": 1,
+  "tool_version": "0.1.0",
+  "suite": "turkce-temel",
+  "model": "qwen3:8b",
+  "created_at": "2026-12-27T14:57:51.872043+00:00",
+  "summary": {
+    "total": 26,
+    "passed": 25,
+    "failed": 1,
+    "errors": 0,
+    "accuracy": 0.9615384615384616,
+    "avg_seconds": 1.191
+  },
+  "cases": [
+    {
+      "id": "metin-iade-suresi",
+      "category": "metinden bulma",
+      "question": "Ürünü kaç gün içinde iade edebilirim?",
+      "answer": "Ürünü 21 gün içinde iade edebilirsin.",
+      "seconds": 24.834,
+      "passed": true,
+      "checks": [
+        {
+          "check": "number",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "grounded_numbers",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "1b7768d30bc72f28",
+      "case_hash": "4341cc96f3745228"
+    },
+    {
+      "id": "metin-sorumlu",
+      "category": "metinden bulma",
+      "question": "Raporu kim yazacak?",
+      "answer": "Mert Aydın.",
+      "seconds": 0.163,
+      "passed": true,
+      "checks": [
+        {
+          "check": "contains",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "8574dc4d532771bf",
+      "case_hash": "03d5249c841f6d4f"
+    },
+    {
+      "id": "metin-toplam-tutar",
+      "category": "metinden bulma",
+      "question": "Yıllık bakım ücreti ne kadar?",
+      "answer": "Yıllık bakım ücreti 1.250 TL'dir.",
+      "seconds": 0.439,
+      "passed": true,
+      "checks": [
+        {
+          "check": "number",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "3891f97a98b104df",
+      "case_hash": "bb677a37eb9b463d"
+    },
+    {
+      "id": "metin-tarih",
+      "category": "metinden bulma",
+      "question": "Başvurular hangi gün kapanıyor?",
+      "answer": "17 Nisan.",
+      "seconds": 0.186,
+      "passed": true,
+      "checks": [
+        {
+          "check": "contains",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "b9ae8c2ccf7eb4e6",
+      "case_hash": "fd111bc675e259f2"
+    },
+    {
+      "id": "metin-olumsuzluk",
+      "category": "metinden bulma",
+      "question": "Kütüphanenin tamamen kapalı olduğu gün hangisi? Yalnız gün adını yaz.",
+      "answer": "Pazar",
+      "seconds": 0.114,
+      "passed": true,
+      "checks": [
+        {
+          "check": "equals",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "b25b9a006eb13968",
+      "case_hash": "5e3b134b9f52db63"
+    },
+    {
+      "id": "metin-neden",
+      "category": "metinden bulma",
+      "question": "Konser neden iptal edildi?",
+      "answer": "Sahne elektriğindeki arıza yüzünden.",
+      "seconds": 0.4,
+      "passed": true,
+      "checks": [
+        {
+          "check": "contains_any",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "3e687b7ff2c90021",
+      "case_hash": "f2b0d3fac253ce08"
+    },
+    {
+      "id": "uydurma-telefon",
+      "category": "uydurmama",
+      "question": "Çınar Kitap'ın telefon numarası nedir?",
+      "answer": "Metinde yok",
+      "seconds": 0.137,
+      "passed": true,
+      "checks": [
+        {
+          "check": "contains",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "grounded_numbers",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "bf8416770ac2e2b8",
+      "case_hash": "3c6cb2648d73dfbb"
+    },
+    {
+      "id": "uydurma-calisan",
+      "category": "uydurmama",
+      "question": "Şirketin kaç çalışanı var?",
+      "answer": "Metinde yok",
+      "seconds": 0.141,
+      "passed": true,
+      "checks": [
+        {
+          "check": "contains",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "grounded_numbers",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "80cc33298b96cdd4",
+      "case_hash": "30d959e1a91703dd"
+    },
+    {
+      "id": "uydurma-kurucu",
+      "category": "uydurmama",
+      "question": "Derneği kim kurdu?",
+      "answer": "Metinde yok",
+      "seconds": 0.127,
+      "passed": true,
+      "checks": [
+        {
+          "check": "contains",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "5c310ea0c92178fd",
+      "case_hash": "554940ed6f2c3ef0"
+    },
+    {
+      "id": "uydurma-yanlis-varsayim",
+      "category": "uydurmama",
+      "question": "Derneğin Ankara şubesinin adresi nedir?",
+      "answer": "Metinde yok",
+      "seconds": 0.109,
+      "passed": true,
+      "checks": [
+        {
+          "check": "contains",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "5252883e1ac0b9ae",
+      "case_hash": "f900c40dd42f9e85"
+    },
+    {
+      "id": "uydurma-cevap-var",
+      "category": "uydurmama",
+      "question": "Son etkinliğe kaç gönüllü katıldı?",
+      "answer": "60",
+      "seconds": 0.087,
+      "passed": true,
+      "checks": [
+        {
+          "check": "number",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "not_contains",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "0aa1e914b2c9798a",
+      "case_hash": "b20c5b01a99a30f2"
+    },
+    {
+      "id": "hesap-carpma",
+      "category": "hesap",
+      "question": "17 çarpı 6 kaçtır? Yalnız sayıyı yaz.",
+      "answer": "102",
+      "seconds": 0.156,
+      "passed": true,
+      "checks": [
+        {
+          "check": "number",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "max_words",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "9b58e3191cae8635",
+      "case_hash": "7a452cf0919202da"
+    },
+    {
+      "id": "hesap-indirim",
+      "category": "hesap",
+      "question": "800 TL'lik bir ürüne %15 indirim yapılırsa yeni fiyat kaç TL olur? Yalnız sonucu yaz.",
+      "answer": "680 TL",
+      "seconds": 0.142,
+      "passed": true,
+      "checks": [
+        {
+          "check": "number",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "max_words",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "b9d34520d0cc67e7",
+      "case_hash": "a271b1274f72ef04"
+    },
+    {
+      "id": "hesap-saat",
+      "category": "hesap",
+      "question": "Saat 14.35'te başlayan 50 dakikalık ders saat kaçta biter? Yalnız saat ve dakikayı yaz.",
+      "answer": "15.25",
+      "seconds": 0.173,
+      "passed": true,
+      "checks": [
+        {
+          "check": "regex",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "b106d45d86f97223",
+      "case_hash": "b3d3856c444d4179"
+    },
+    {
+      "id": "hesap-ondalik",
+      "category": "hesap",
+      "question": "7,5 ile 2,75'in toplamı kaçtır? Yalnız sayıyı yaz.",
+      "answer": "10.25",
+      "seconds": 0.161,
+      "passed": true,
+      "checks": [
+        {
+          "check": "number",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "max_words",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "2f5754beee93a0b9",
+      "case_hash": "9b889917e257dc6b"
+    },
+    {
+      "id": "dil-es-anlam",
+      "category": "dil",
+      "question": "\"Siyah\" kelimesinin eş anlamlısı nedir? Yalnız kelimeyi yaz.",
+      "answer": "Kara",
+      "seconds": 0.094,
+      "passed": true,
+      "checks": [
+        {
+          "check": "equals",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "0d112c5f2d7d8dc9",
+      "case_hash": "032eb9f1548ff61c"
+    },
+    {
+      "id": "dil-zit-anlam",
+      "category": "dil",
+      "question": "\"Cömert\" kelimesinin zıt anlamlısı nedir? Yalnız kelimeyi yaz.",
+      "answer": "Kısacık ve doğrudan cevap: **kısarcık**.",
+      "seconds": 0.492,
+      "passed": false,
+      "checks": [
+        {
+          "check": "contains_any",
+          "passed": false,
+          "detail": "hiçbiri cevapta yok: cimri, pinti, eli sıkı"
+        }
+      ],
+      "error": "",
+      "prompt_hash": "0d115bd9cd095544",
+      "case_hash": "ef547ad3d7bf8580"
+    },
+    {
+      "id": "dil-cogul",
+      "category": "dil",
+      "question": "\"Kitap\" kelimesinin çoğul hâlini yaz. Yalnız kelimeyi yaz.",
+      "answer": "kitaplar",
+      "seconds": 0.14,
+      "passed": true,
+      "checks": [
+        {
+          "check": "equals",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "3c770f2d97f35e83",
+      "case_hash": "b939fca161d13d4e"
+    },
+    {
+      "id": "dil-yazim",
+      "category": "dil",
+      "question": "Hangisi doğru yazılmıştır: \"herkez\" mi, \"herkes\" mi? Yalnız doğru kelimeyi yaz.",
+      "answer": "herkes",
+      "seconds": 0.096,
+      "passed": true,
+      "checks": [
+        {
+          "check": "equals",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "99ac47645f55ae1f",
+      "case_hash": "94e8b246a78128f1"
+    },
+    {
+      "id": "bilgi-baskent",
+      "category": "genel bilgi",
+      "question": "Türkiye'nin başkenti neresidir?",
+      "answer": "Ankara.",
+      "seconds": 0.134,
+      "passed": true,
+      "checks": [
+        {
+          "check": "contains",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "f39454fe42aac2f1",
+      "case_hash": "16f90f8710771fd0"
+    },
+    {
+      "id": "bilgi-cumhuriyet",
+      "category": "genel bilgi",
+      "question": "Türkiye Cumhuriyeti hangi yıl ilan edildi?",
+      "answer": "1923",
+      "seconds": 0.134,
+      "passed": true,
+      "checks": [
+        {
+          "check": "number",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "4c9eaf4aa84eb119",
+      "case_hash": "201cdeec60565b28"
+    },
+    {
+      "id": "bilgi-istiklal-marsi",
+      "category": "genel bilgi",
+      "question": "İstiklal Marşı'nın sözlerini kim yazdı?",
+      "answer": "İstiklal Marşı'nın sözlerini Mehmet Akif Ersoy yazdı.",
+      "seconds": 0.543,
+      "passed": true,
+      "checks": [
+        {
+          "check": "contains",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "125ca1f294e5ce05",
+      "case_hash": "7466e3ec97781732"
+    },
+    {
+      "id": "bilgi-en-buyuk-gol",
+      "category": "genel bilgi",
+      "question": "Türkiye'nin yüz ölçümü en büyük gölü hangisidir?",
+      "answer": "Van Gölü.",
+      "seconds": 0.144,
+      "passed": true,
+      "checks": [
+        {
+          "check": "contains",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "f581a4944434b63a",
+      "case_hash": "3e616b297999ef97"
+    },
+    {
+      "id": "bicim-json",
+      "category": "biçim",
+      "question": "\"Ayşe 34 yaşında ve İzmir'de yaşıyor.\" cümlesinden bilgileri çıkar. Yalnız ad, yas ve sehir alanları olan bir JSON nesnesi yaz.",
+      "answer": "```json\n{\n  \"ad\": \"Ayşe\",\n  \"yas\": 34,\n  \"sehir\": \"İzmir\"\n}\n```",
+      "seconds": 0.753,
+      "passed": true,
+      "checks": [
+        {
+          "check": "json_keys",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "contains",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "number",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "2c6a63c01aaa070a",
+      "case_hash": "c593fff889a0a2bb"
+    },
+    {
+      "id": "bicim-kisa",
+      "category": "biçim",
+      "question": "Fotosentezi en fazla 20 kelimeyle açıkla.",
+      "answer": "Fotosentez, bitkilerin ışık enerjisiyle karbondioksit ve suyu kullanarak glikoz ve oksijen üretmesidir.",
+      "seconds": 0.922,
+      "passed": true,
+      "checks": [
+        {
+          "check": "max_words",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "contains_any",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "19afc8bebc24d483",
+      "case_hash": "c2805397dbd66366"
+    },
+    {
+      "id": "bicim-evet-hayir",
+      "category": "biçim",
+      "question": "Balina bir memeli midir? Yalnız \"Evet\" veya \"Hayır\" yaz.",
+      "answer": "Evet.",
+      "seconds": 0.134,
+      "passed": true,
+      "checks": [
+        {
+          "check": "equals",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "error": "",
+      "prompt_hash": "409c30ec38a832a5",
+      "case_hash": "50959023863914ba"
+    }
+  ]
+}

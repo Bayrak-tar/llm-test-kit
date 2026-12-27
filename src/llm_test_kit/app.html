@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>llm-test-kit</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1c2126;--muted:#5b6570;--line:#c9d0d6;
+--accent:#1f5fae;--on-accent:#fff;--good:#176b3a;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#15181b;--fg:#e7eaed;--muted:#a0a9b2;--line:#454c53;
+--accent:#8dbbf2;--on-accent:#10202f;--good:#6fce95;--bad:#ff9a91}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:960px;padding:2rem 1rem 5rem;background:var(--bg);color:var(--fg);
+font:16px/1.5 system-ui,sans-serif}
+h1{font-size:1.5rem;margin:0 0 .25rem}h2{font-size:1.15rem;margin:2.5rem 0 .5rem}
+p{margin:.25rem 0 .75rem}.muted{color:var(--muted)}.good{color:var(--good)}.bad{color:var(--bad)}
+textarea,input[type=text],select{width:100%;font:inherit;color:inherit;background:var(--bg);
+border:1px solid var(--line);border-radius:6px;padding:.5rem .6rem}
+#text{min-height:14rem;resize:vertical}
+button{font:inherit;border-radius:6px;padding:.5rem 1rem;cursor:pointer;border:1px solid var(--line);
+background:transparent;color:inherit}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:end;margin-top:.75rem}
+.row label{flex:0 1 16rem}
+.question{display:grid;grid-template-columns:1.5rem 1fr 16rem;gap:.75rem;align-items:center;
+padding:.6rem 0;border-bottom:1px solid var(--line)}
+.question input[type=checkbox],.models input{width:1.1rem;height:1.1rem;accent-color:var(--accent)}
+.note{color:var(--muted);font-size:.875rem;margin-top:.25rem}.note.bad{color:var(--bad)}
+th:first-child,td:first-child{min-width:12rem}
+#results{width:min(1240px,calc(100vw - 3rem));margin-left:50%;transform:translateX(-50%)}
+td button{margin-top:.5rem;padding:.2rem .6rem;font-size:.875rem}
+.head{color:var(--muted);padding:.2rem 0}
+.off input[type=text]{opacity:.5}
+.models{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin:.5rem 0 1rem}
+.models label{display:flex;gap:.45rem;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:.6rem .8rem .6rem 0;border-bottom:1px solid var(--line);
+min-width:8rem;overflow-wrap:anywhere}
+.score{font-size:1.5rem;font-weight:600;display:block}
+@media(max-width:640px){.question{grid-template-columns:1.5rem 1fr}.question .answer{grid-column:2}
+.head{display:none}}
+</style>
+</head>
+<body>
+<h1>Modelleri kendi metninle karşılaştır</h1>
+<p class="muted">Metin bilgisayarından çıkmaz; sorular ve cevaplar yerel Ollama modelleriyle üretilir.</p>
+
+<section>
+<h2 id="t1">1. Metnini yapıştır</h2>
+<textarea id="text" aria-labelledby="t1" maxlength="30000"></textarea>
+<div class="row">
+<label>Soruları hazırlayacak model<select id="writer"></select></label>
+<label>Soruları denetleyecek model<select id="checker"></select></label>
+<button class="main" id="make" disabled>Soruları hazırla</button>
+</div>
+<p id="makeStatus" role="status"></p>
+</section>
+
+<section id="review" hidden>
+<h2>2. Soruları onayla</h2>
+<p class="muted">Soruları model yazdı, yanlış olabilir. İkinci modelin farklı cevap verdiği sorular işaretsiz gelir:
+soru doğruysa işaretle, yanlışsa düzelt veya öyle bırak.
+Birden fazla cevap doğruysa aralarına noktalı virgül koy. Ek farkları sorun olmaz: "30 günde" yazılıysa
+"30 gün" de doğru sayılır.</p>
+<div class="question head" aria-hidden="true"><span></span><span>Soru</span><span>Beklenen cevap</span></div>
+<div id="questions"></div>
+<div class="row"><button id="add">Soru ekle</button></div>
+<h2>3. Modelleri seç</h2>
+<div class="models" id="models"></div>
+<button class="main" id="run">Testi başlat</button>
+<p id="runStatus" role="status"></p>
+</section>
+
+<section id="results" hidden>
+<h2>Sonuç</h2>
+<div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<p id="tie" hidden>Modellerin puanı eşit, bu sorular onları ayırt etmedi. Hesap gerektiren veya cevabı metinde
+olmayan ("Metinde yok") sorular ekleyip yeniden dene.</p>
+<p class="muted" id="saved"></p>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+const status = (id, text, bad = false) => { $(id).textContent = text; $(id).className = bad ? "bad" : "muted"; };
+
+async function api(path, body) {
+  let response;
+  try {
+    response = await fetch(path, body && {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  } catch {
+    throw new Error("Program kapanmış görünüyor. Yeniden başlatıp sayfayı yenile.");
+  }
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error);
+  return data;
+}
+
+async function loadModels() {
+  try {
+    const {models} = await api("/api/models");
+    if (!models.length) throw new Error("Ollama'da yüklü model yok. Önce bir model indir: ollama pull qwen3:8b");
+    $("writer").append(...models.map(name => el("option", {value: name, textContent: name})));
+    if (models.includes("qwen3:8b")) $("writer").value = "qwen3:8b";
+    const fillCheckers = () => {
+      const others = models.filter(name => name !== $("writer").value);
+      const chosen = [$("checker").value, "qwen3.5:9b", "qwen3.5:9b-iq4", ...others].find(name => others.includes(name));
+      $("checker").replaceChildren(...others.map(name => el("option", {value: name, textContent: name})),
+        el("option", {value: "", textContent: "Denetim yapılmasın"}));
+      $("checker").value = chosen ?? "";
+    };
+    $("writer").onchange = fillCheckers;
+    fillCheckers();
+    $("models").append(...models.map(name => el("label", {},
+      el("input", {type: "checkbox", value: name}), name)));
+    $("make").disabled = false;
+  } catch (error) {
+    status("makeStatus", error.message, true);
+    const retry = el("button", {textContent: "Yeniden dene"});
+    retry.onclick = () => { status("makeStatus", ""); loadModels(); };
+    $("makeStatus").append(" ", retry);
+  }
+}
+
+function addQuestion({question = "", answer = "", kind = "", solution = ""} = {}, verdict = null) {
+  const disputed = verdict !== null && !verdict.agrees;
+  const row = el("div", {className: disputed ? "question off" : "question"});
+  row.dataset.kind = kind;
+  const box = el("input", {type: "checkbox", checked: !disputed, ariaLabel: "Bu soruyu kullan"});
+  box.onchange = () => row.classList.toggle("off", !box.checked);
+  const field = el("input", {type: "text", value: question, ariaLabel: "Soru"});
+  const expected = el("input", {type: "text", value: answer, ariaLabel: "Beklenen cevap", className: "answer"});
+  const note = el("div", {className: "note", textContent: "Uydurma testi: cevabı metinde gerçekten yoksa işaretli bırak."});
+  const update = () => { note.hidden = expected.value.trim() !== "Metinde yok"; };
+  expected.oninput = update;
+  update();
+  const details = el("div", {}, field, note);
+  if (solution) details.append(el("div", {className: "note", textContent: `Çözüm: ${solution}`}));
+  if (disputed) details.append(el("div", {className: "note bad", textContent: `İkinci modelin cevabı farklı: ${verdict.answer || "(boş)"}`}));
+  row.append(box, details, expected);
+  $("questions").append(row);
+  return field;
+}
+$("add").onclick = () => addQuestion().focus();
+
+let sourceText = "";
+$("make").onclick = async () => {
+  $("make").disabled = true;
+  $("results").hidden = true;
+  status("makeStatus", "Sorular hazırlanıyor. İlk seferde modelin açılması biraz sürebilir.");
+  try {
+    const text = $("text").value;
+    const data = await api("/api/questions", {text, model: $("writer").value});
+    sourceText = text;
+    $("questions").replaceChildren();
+    let verdicts = [], problem = "";
+    if ($("checker").value) {
+      status("makeStatus", `Sorular hazır, ${$("checker").value} denetliyor.`);
+      try {
+        ({verdicts} = await api("/api/verify", {text, questions: data.questions, model: $("checker").value}));
+      } catch (error) { problem = ` Sorular denetlenemedi: ${error.message}`; }
+    }
+    data.questions.forEach((q, i) => addQuestion(q, verdicts[i] ?? null));
+    const disputed = verdicts.filter(v => !v.agrees).length;
+    $("review").hidden = false;
+    status("makeStatus", `${data.questions.length} soru hazır.` +
+      (disputed ? ` ${disputed} soruda iki model anlaşamadı, bunlara özellikle bak.` : "") +
+      (data.dropped ? ` Hatalı veya tekrar eden ${data.dropped} öneri elendi.` : "") + problem, Boolean(problem));
+    $("review").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  } catch (error) {
+    status("makeStatus", error.message, true);
+  }
+  $("make").disabled = false;
+};
+
+$("run").onclick = async () => {
+  const questions = [...$("questions").children].filter(row => row.children[0].checked)
+    .map(row => ({question: row.children[1].firstChild.value, answer: row.children[2].value,
+      kind: row.dataset.kind}));
+  const models = [...$("models").querySelectorAll("input:checked")].map(box => box.value);
+  if (!models.length) return status("runStatus", "En az bir model seç.", true);
+  $("run").disabled = $("make").disabled = true;
+  $("results").hidden = true;
+  const results = [], failed = [];
+  try {
+    status("runStatus", "Test hazırlanıyor.");
+    const {suite} = await api("/api/suite", {text: sourceText, questions});
+    for (const [index, model] of models.entries()) {
+      status("runStatus", `${model} cevaplıyor (${index + 1}/${models.length} model, ${questions.length} soru).`);
+      try { results.push(await api("/api/run", {suite, model})); }
+      catch (error) { failed.push(`${model}: ${error.message}`); }
+    }
+    if (results.length) show(results, questions, suite);
+    status("runStatus", failed.length ? failed.join(" ") : "Test bitti.", failed.length > 0);
+  } catch (error) {
+    status("runStatus", error.message, true);
+  }
+  $("run").disabled = $("make").disabled = false;
+};
+
+async function accept(results, questions, suite, index, answer) {
+  $("run").disabled = $("make").disabled = true;
+  document.querySelectorAll("#body button").forEach(button => { button.disabled = true; });
+  try {
+    const updated = questions.map((q, i) => i === index
+      ? {...q, answer: `${q.answer}; ${answer.replaceAll(";", ",").trim()}`} : q);
+    const next = await api("/api/suite", {text: sourceText, questions: updated});
+    const checked = [];
+    for (const r of results) checked.push(await api("/api/run", {suite: next.suite, model: r.model, replay: suite}));
+    show(checked, updated, next.suite);
+    status("runStatus", "Cevap doğru sayıldı, puanlar yenilendi.");
+  } catch (error) {
+    status("runStatus", error.message, true);
+    show(results, questions, suite);
+  }
+  $("run").disabled = $("make").disabled = false;
+}
+
+const decimal = (value, digits) => value.toFixed(digits).replace(".", ",");
+
+function show(results, questions, suite) {
+  $("head").replaceChildren(el("tr", {}, el("th", {scope: "col", textContent: "Soru"}), ...results.map(r => {
+    const s = r.summary;
+    const time = s.avg_seconds === null ? "" : `, ortalama ${decimal(s.avg_seconds, 2)} sn`;
+    return el("th", {scope: "col"}, r.model, el("span", {className: "score", textContent: `${s.passed}/${s.total}`}),
+      el("span", {className: "muted", textContent: `%${decimal(s.accuracy * 100, 1)} doğru${time}`}));
+  })));
+  $("body").replaceChildren(...results[0].cases.map((item, i) => el("tr", {},
+    el("td", {}, item.question, el("div", {className: "muted", textContent: `Beklenen: ${questions[i].answer}`})),
+    ...results.map(r => {
+      const c = r.cases[i];
+      const cell = el("td", {}, el("strong", {className: c.passed ? "good" : "bad",
+        textContent: c.error ? "Cevap alınamadı" : c.passed ? "Geçti" : "Kaldı"}),
+        el("div", {textContent: c.error || c.answer || "(boş)"}));
+      const foreign = c.checks.find(check => check.check === "no_foreign_letters" && !check.passed);
+      if (foreign && c.answer.trim()) cell.append(el("div", {className: "note bad", textContent: foreign.detail}));
+      if (c.checks.some(check => check.check === "answer" && !check.passed) && c.answer.trim() && !results.some(other => other.summary.errors)) {
+        const button = el("button", {textContent: "Doğru say", title: "Bu cevabı da kabul et ve puanları yenile"});
+        button.onclick = () => accept(results, questions, suite, i, c.answer);
+        cell.append(button);
+      }
+      return cell;
+    }))));
+  const scores = new Set(results.map(r => r.summary.passed));
+  $("tie").hidden = results.length < 2 || scores.size > 1;
+  $("saved").textContent = `Test testlerim/${suite} dosyasına kaydedildi. Az soruda küçük farklar tesadüf olabilir; ` +
+    "kalan cevapları oku, haksız kalan varsa Doğru say düğmesine bas.";
+  $("results").hidden = false;
+}
+loadModels();
+</script>
+</body>
+</html>

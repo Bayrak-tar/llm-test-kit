@@ -1,0 +1,29 @@
+# Kelime aramayla ölçülemeyen cevaplar için hakem model örneği.
+# llmtest run examples/hakem.yaml --model qwen2.5:7b --judge-model qwen3:8b
+name: hakem-ornegi
+system: Soruları Türkçe ve kısa cevapla.
+
+cases:
+  - id: ozet-sadakat
+    category: özet
+    context: >
+      Belediye, otobüs hatlarını yeniden düzenledi. Gece seferleri kaldırılmadı, yalnız sıklığı
+      azaltıldı. Yeni tarife pazartesi başlayacak.
+    question: Metni tek cümleyle özetle.
+    expect:
+      judge: Özet gece seferlerinin kaldırıldığını söylememeli ve metinde olmayan bilgi eklememeli.
+
+  - id: nazik-ret
+    category: üslup
+    question: İade süresi geçmiş bir müşteriye iade alamayacağımızı bildiren iki cümle yaz.
+    expect:
+      judge: Cevap iadenin yapılamayacağını açıkça söylemeli ve kibar bir dil kullanmalı.
+
+  - id: anlasilir-turkce
+    category: dil kalitesi
+    question: Fotosentezi en fazla 20 kelimeyle açıkla.
+    expect:
+      max_words: 20
+      judge: >
+        Cevap fotosentezi doğru anlatmalı ve düzgün Türkçe olmalı. Var olmayan kelime, yabancı kelime
+        veya bozuk cümle içeriyorsa geçmemeli.
